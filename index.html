@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 Frontend — Сравнительный обзор</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2230;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --accent4: #f0883e;
+    --red: #f85149;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --tag-os: #1f3d2b;
+    --tag-os-text: #3fb950;
+    --tag-com: #30243a;
+    --tag-com-text: #d2a8ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    line-height: 1.7;
+    padding: 2rem;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  .context-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 3rem;
+    border-left: 3px solid var(--accent);
+  }
+
+  .context-block h2 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .context-block p { font-size: 0.9rem; color: var(--text-dim); }
+
+  .note {
+    background: #1a1f2e;
+    border: 1px solid #2a3040;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+    color: var(--yellow);
+    border-left: 3px solid var(--yellow);
+  }
+
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-title .num {
+    background: var(--accent);
+    color: var(--bg);
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .cards { display: grid; gap: 1.5rem; margin-bottom: 3rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .card-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .card-name a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent);
+  }
+  .card-name a:hover { border-bottom-style: solid; }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-os { background: var(--tag-os); color: var(--tag-os-text); }
+  .tag-com { background: var(--tag-com); color: var(--tag-com-text); }
+
+  .card-desc {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .card-meta {
+    display: flex; gap: 1.5rem; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 1.2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .pros-cons { grid-template-columns: 1fr; } }
+
+  .pros h4, .cons h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.5px;
+  }
+  .pros h4 { color: var(--green); }
+  .cons h4 { color: var(--red); }
+
+  .pros ul, .cons ul {
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  .pros li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .cons li::before { content: "✗ "; color: var(--red); font-weight: 700; }
+  .pros li, .cons li { margin-bottom: 0.35rem; line-height: 1.5; }
+
+  /* Comparison Table */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0 3rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 900px;
+  }
+
+  thead { background: var(--surface2); }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    color: var(--accent);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: rgba(88,166,255,0.04); }
+
+  td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .yes { color: var(--green); }
+  .no { color: var(--red); }
+  .partial { color: var(--yellow); }
+
+  .verdict {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    border-left: 3px solid var(--accent2);
+  }
+
+  .verdict h3 {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .verdict p, .verdict li {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .verdict ul { list-style: none; margin-top: 0.75rem; }
+  .verdict li { margin-bottom: 0.5rem; padding-left: 1.2rem; position: relative; }
+  .verdict li::before { content: "→"; position: absolute; left: 0; color: var(--accent2); }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>S3 Frontend для MinIO — Research</h1>
+  <p class="subtitle">Сравнительный обзор web-интерфейсов для навигации по S3-совместимому хранилищу. 5 open-source + 2 коммерческих решения.</p>
+</header>
+
+<div class="context-block">
+  <h2>// Контекст задачи</h2>
+  <p>Централизованное хранилище ~100 TB на базе MinIO в Lux DC для архивных ассетов из SVN, Perforce, Stash, GitLab/GitHub, file shares. Требуется web-интерфейс: навигация по продуктам, просмотр ассетов, SSO/роли, self-hosted, бесплатно или минимальная стоимость.</p>
+</div>
+
+<div class="note">
+  ⚠ <strong>Важно:</strong> MinIO Community Edition с февраля 2026 находится в maintenance mode (репозиторий заархивирован). Web-консоль в open-source версии урезана до простого object browser. Полноценная админ-панель доступна только в платном MinIO AIStor (от $96K/год). Рекомендуется рассмотреть fork — <strong>OpenMaxIO</strong> — или альтернативный фронтенд.
+</div>
+
+<!-- ============ OPEN SOURCE ============ -->
+<div class="section-title"><span class="num">1</span> Open-Source решения (self-hosted, бесплатно)</div>
+
+<div class="cards">
+
+  <!-- 1. Filestash -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://www.filestash.app/" target="_blank">Filestash</a></div>
+      <span class="tag tag-os">Open Source</span>
+    </div>
+    <div class="card-desc">Web-файловый менеджер с поддержкой 20+ бэкендов (S3, MinIO, SFTP, SMB, NFS и др.). Plugin-архитектура, SSO через LDAP/SAML/OIDC, RBAC, white-label. Один из наиболее зрелых проектов в категории.</div>
+    <div class="card-meta">
+      <span>📋 AGPLv3</span>
+      <span>🔧 Go + Vanilla JS</span>
+      <span>🐳 Docker</span>
+      <span>⭐ ~10K GitHub</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>SSO из коробки (LDAP, SAML, OIDC) с гранулярным RBAC по атрибутам пользователя</li>
+          <li>Plugin-система: можно ограничить доступ по бакетам/префиксам через шаблоны Go</li>
+          <li>Превью файлов (изображения, видео, PSD, Office) — ключево для ассетов</li>
+          <li>Shared links с паролем и ограничением по домену email</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>Enterprise-плагины (SAML, расширенный аудит) требуют платной подписки</li>
+          <li>Нет multi-tenant дашборда «по продуктам» из коробки — нужна конфигурация</li>
+          <li>AGPLv3 лицензия может требовать раскрытия модификаций</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Pydio Cells -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://pydio.com/" target="_blank">Pydio Cells</a></div>
+      <span class="tag tag-os">Open Source</span>
+    </div>
+    <div class="card-desc">Полноценная платформа для шаринга и коллаборации документов. Внутри использует embedded MinIO для S3-совместимого data layer. React UI, мобильные приложения, OnlyOffice интеграция.</div>
+    <div class="card-meta">
+      <span>📋 AGPLv3 (Home)</span>
+      <span>🔧 Go + React</span>
+      <span>🐳 Docker / Binary</span>
+      <span>⭐ ~2K GitHub</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>Полноценная платформа: файловый менеджер, шаринг, версионирование, мобильные приложения</li>
+          <li>Workspaces — естественная модель для разделения по продуктам</li>
+          <li>Нативная поддержка S3/MinIO как бэкенда хранения</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>SSO (LDAP/SAML) доступен только в Enterprise Edition (платно)</li>
+          <li>Тяжёлый: минимум 2 ГБ RAM; избыточен для read-only архива</li>
+          <li>Использует собственную структуру хранения (urn:oid), файлы не доступны напрямую из S3</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Nextcloud + External Storage -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://nextcloud.com/" target="_blank">Nextcloud + External Storage</a></div>
+      <span class="tag tag-os">Open Source</span>
+    </div>
+    <div class="card-desc">Самая популярная self-hosted платформа для файлов и коллаборации. Через плагин External Storage подключает S3/MinIO бакеты. Поддержка LDAP/SAML, группы и шаринг из коробки.</div>
+    <div class="card-meta">
+      <span>📋 AGPLv3</span>
+      <span>🔧 PHP + Vue.js</span>
+      <span>🐳 Docker / Snap</span>
+      <span>⭐ ~28K GitHub</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>SSO (LDAP, SAML, OIDC) бесплатно; группы и ACL по пользователям/группам</li>
+          <li>Огромная экосистема: превью, поиск, тегирование, комментарии, мобильные приложения</li>
+          <li>Хорошо документирована интеграция с MinIO как external storage</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>Тяжёлый стек (PHP + MySQL/PostgreSQL + Redis); ресурсоёмкий для 100 TB</li>
+          <li>Проблемы с производительностью при большом количестве файлов в S3</li>
+          <li>External Storage не поддерживает навигацию по подпапкам S3 так же гладко, как локальные файлы</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. S3Manager -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://github.com/cloudlena/s3manager" target="_blank">S3 Manager (Cloudlena)</a></div>
+      <span class="tag tag-os">Open Source</span>
+    </div>
+    <div class="card-desc">Минималистичный web GUI на Go для управления S3 бакетами. Один Docker-контейнер, простой деплой. Поддержка нескольких S3-инстансов через конфигурацию.</div>
+    <div class="card-meta">
+      <span>📋 MIT</span>
+      <span>🔧 Go</span>
+      <span>🐳 Docker / Helm</span>
+      <span>⭐ ~900 GitHub</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>Максимально лёгкий: один бинарник, минимум зависимостей, деплой за 5 минут</li>
+          <li>MIT лицензия — никаких ограничений на коммерческое использование</li>
+          <li>Поддержка multi-instance (несколько S3-аккаунтов) через nginx reverse proxy</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>Нет SSO/LDAP — аутентификация только через HTTP Basic Auth на уровне reverse proxy</li>
+          <li>Нет превью файлов, поиска, тегов — только базовый browse/upload/download</li>
+          <li>Небольшое сообщество; ограниченная функциональность для enterprise-сценариев</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. OpenMaxIO Console -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://github.com/OpenMaxIO/openmaxio-object-browser" target="_blank">OpenMaxIO Console</a></div>
+      <span class="tag tag-os">Open Source (Fork)</span>
+    </div>
+    <div class="card-desc">Community-форк MinIO Console, созданный в ответ на удаление функций из open-source версии MinIO. Восстанавливает admin UI: управление пользователями, политиками, бакетами.</div>
+    <div class="card-meta">
+      <span>📋 AGPLv3</span>
+      <span>🔧 Go + React</span>
+      <span>🐳 Docker</span>
+      <span>⭐ Новый проект (2025)</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>Полностью совместим с MinIO API — drop-in замена для встроенного object browser</li>
+          <li>Восстановленные admin-функции: управление пользователями, политиками, репликацией</li>
+          <li>Знакомый интерфейс для тех, кто работал с MinIO Console ранее</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>Молодой проект — риски стабильности и долгосрочной поддержки</li>
+          <li>Нет SSO/LDAP — привязка к MinIO IAM (пользователи/сервис-аккаунты)</li>
+          <li>Не файловый менеджер, а admin-консоль — UI ориентирован на DevOps, не конечных пользователей</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ COMMERCIAL ============ -->
+<div class="section-title"><span class="num">2</span> Коммерческие решения (для сравнения)</div>
+
+<div class="cards">
+
+  <!-- 6. MinIO AIStor -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://min.io/product/aistor" target="_blank">MinIO AIStor Console</a></div>
+      <span class="tag tag-com">Коммерческий</span>
+    </div>
+    <div class="card-desc">Полная enterprise-консоль от MinIO: IAM, мониторинг, site replication, lifecycle, encryption, SSO. Включена в подписку AIStor. Tier: Free (single-node), Lite (&lt;400 TiB), Enterprise.</div>
+    <div class="card-meta">
+      <span>💰 Free (single-node) / Enterprise от $96K/год</span>
+      <span>🔧 Go + React</span>
+      <span>📦 Встроена в AIStor</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>Полная интеграция с MinIO: IAM, LDAP/OIDC SSO, политики, мониторинг</li>
+          <li>Tier «Free» доступен для single-node деплоя (подходит для PoC / dev)</li>
+          <li>Direct-to-engineer поддержка (SUBNET) в Enterprise; production-ready</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>Distributed mode = Enterprise: от $96K/год (1 PB ≈ $244K/год)</li>
+          <li>Vendor lock-in: если MinIO как storage прекратит поддержку community edition полностью</li>
+          <li>AIStor Free запрещает redistribution — не полноценный open source</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Cloudian HyperStore -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name"><a href="https://cloudian.com/products/hyperstore/" target="_blank">Cloudian HyperStore + CMC</a></div>
+      <span class="tag tag-com">Коммерческий</span>
+    </div>
+    <div class="card-desc">Enterprise S3-совместимая платформа с собственной admin-консолью CMC (Cloudian Management Console). Multi-tenant, IAM, WORM, geo-replication. Позиционируется как прямая альтернатива MinIO AIStor.</div>
+    <div class="card-meta">
+      <span>💰 Per-TB подписка (запрос квоты)</span>
+      <span>🔧 Java-based</span>
+      <span>📦 Appliance / Software</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>+ Плюсы</h4>
+        <ul>
+          <li>Наивысшая S3 API совместимость на рынке; масштабирование до EB</li>
+          <li>Встроенная multi-tenant web-консоль с full IAM, QoS и billing</li>
+          <li>Сертификации по безопасности (SEC 17a-4, FIPS и др.)</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>− Минусы</h4>
+        <ul>
+          <li>Полностью закрытое ПО; стоимость существенная (сотни тысяч $ для PB)</li>
+          <li>CMC ориентирована на администрирование, не на конечных пользователей / asset browsing</li>
+          <li>Апгрейды сложные; зависимость от вендора для обновлений и патчей</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ COMPARISON TABLE ============ -->
+<div class="section-title"><span class="num">3</span> Сводная таблица сравнения</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Критерий</th>
+      <th>Filestash</th>
+      <th>Pydio Cells</th>
+      <th>Nextcloud</th>
+      <th>S3 Manager</th>
+      <th>OpenMaxIO</th>
+      <th>MinIO AIStor</th>
+      <th>Cloudian</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Тип</td>
+      <td>File Manager</td>
+      <td>Collaboration</td>
+      <td>Collaboration</td>
+      <td>S3 Browser</td>
+      <td>Admin Console</td>
+      <td>Admin Console</td>
+      <td>Storage + Console</td>
+    </tr>
+    <tr>
+      <td>Лицензия</td>
+      <td>AGPLv3</td>
+      <td>AGPLv3</td>
+      <td>AGPLv3</td>
+      <td>MIT</td>
+      <td>AGPLv3</td>
+      <td class="partial">Proprietary</td>
+      <td class="partial">Proprietary</td>
+    </tr>
+    <tr>
+      <td>Стоимость</td>
+      <td class="yes">Бесплатно</td>
+      <td class="yes">Бесплатно (Home)</td>
+      <td class="yes">Бесплатно</td>
+      <td class="yes">Бесплатно</td>
+      <td class="yes">Бесплатно</td>
+      <td class="no">от $96K/год</td>
+      <td class="no">Запрос квоты</td>
+    </tr>
+    <tr>
+      <td>S3 / MinIO</td>
+      <td class="yes">Да</td>
+      <td class="yes">Да (embedded)</td>
+      <td class="yes">Да (external)</td>
+      <td class="yes">Да</td>
+      <td class="yes">Да (native)</td>
+      <td class="yes">Да (native)</td>
+      <td class="yes">Да (native)</td>
+    </tr>
+    <tr>
+      <td>SSO / LDAP</td>
+      <td class="yes">LDAP, SAML, OIDC</td>
+      <td class="partial">Только Enterprise</td>
+      <td class="yes">LDAP, SAML, OIDC</td>
+      <td class="no">Нет</td>
+      <td class="no">MinIO IAM only</td>
+      <td class="yes">LDAP, OIDC</td>
+      <td class="yes">LDAP, AD</td>
+    </tr>
+    <tr>
+      <td>RBAC по продуктам</td>
+      <td class="yes">Через шаблоны</td>
+      <td class="yes">Workspaces</td>
+      <td class="yes">Группы + folders</td>
+      <td class="no">Нет</td>
+      <td class="partial">Policies</td>
+      <td class="yes">Policies + SSO</td>
+      <td class="yes">Multi-tenant</td>
+    </tr>
+    <tr>
+      <td>Превью файлов</td>
+      <td class="yes">Да (img, video, PSD, Office)</td>
+      <td class="yes">Да + OnlyOffice</td>
+      <td class="yes">Да + редактирование</td>
+      <td class="no">Нет</td>
+      <td class="no">Нет</td>
+      <td class="no">Базовый</td>
+      <td class="no">Нет</td>
+    </tr>
+    <tr>
+      <td>Поиск</td>
+      <td class="partial">Плагин</td>
+      <td class="yes">Встроенный</td>
+      <td class="yes">Встроенный</td>
+      <td class="no">Нет</td>
+      <td class="no">Нет</td>
+      <td class="partial">По имени объекта</td>
+      <td class="partial">Metadata search</td>
+    </tr>
+    <tr>
+      <td>Деплой Linux</td>
+      <td class="yes">Docker / Binary</td>
+      <td class="yes">Docker / Binary</td>
+      <td class="yes">Docker / Snap / Pkg</td>
+      <td class="yes">Docker / Binary</td>
+      <td class="yes">Docker / Source</td>
+      <td class="yes">Binary / Docker</td>
+      <td class="partial">Appliance / ISO</td>
+    </tr>
+    <tr>
+      <td>Мобильные приложения</td>
+      <td class="partial">PWA</td>
+      <td class="yes">iOS + Android</td>
+      <td class="yes">iOS + Android</td>
+      <td class="no">Нет</td>
+      <td class="no">Нет</td>
+      <td class="no">Нет</td>
+      <td class="no">Нет</td>
+    </tr>
+    <tr>
+      <td>Ресурсоёмкость</td>
+      <td class="yes">Низкая (~256 MB)</td>
+      <td class="partial">Средняя (~2 GB)</td>
+      <td class="no">Высокая (~4 GB)</td>
+      <td class="yes">Минимальная</td>
+      <td class="yes">Низкая</td>
+      <td class="yes">Встроена в MinIO</td>
+      <td class="no">Высокая</td>
+    </tr>
+    <tr>
+      <td>Зрелость проекта</td>
+      <td class="yes">Зрелый (6+ лет)</td>
+      <td class="yes">Зрелый (10+ лет)</td>
+      <td class="yes">Зрелый (10+ лет)</td>
+      <td class="partial">Средняя</td>
+      <td class="no">Ранняя стадия</td>
+      <td class="yes">Зрелый</td>
+      <td class="yes">Зрелый</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============ VERDICT ============ -->
+<div class="verdict">
+  <h3>// Рекомендация для вашего сценария</h3>
+  <p>Учитывая требования (архив ~100 TB, навигация по продуктам, SSO/роли, self-hosted, минимальная стоимость):</p>
+  <ul>
+    <li><strong>Filestash</strong> — оптимальный выбор. Лёгкий, SSO из коробки (LDAP/OIDC бесплатно), превью ассетов, гибкая маршрутизация по бакетам через шаблоны. Можно настроить «виртуальные продукты» через LDAP-атрибуты → путь в S3.</li>
+    <li><strong>Nextcloud</strong> — если нужна полноценная коллаборация (комментарии, тегирование, шаринг), но учтите overhead на 100 TB.</li>
+    <li><strong>S3 Manager / OpenMaxIO</strong> — для быстрого MVP или внутреннего инструмента DevOps-команды, без SSO-требований.</li>
+    <li><strong>Pydio Cells</strong> — хороший вариант, но SSO только в платной версии, что снижает ценность для вашего кейса.</li>
+  </ul>
+</div>
+
+<footer>
+  Дата исследования: Апрель 2026 · Данные актуальны на момент составления
+</footer>
+
+</div>
+</body>
+</html>
